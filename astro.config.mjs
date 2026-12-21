@@ -15,6 +15,7 @@ export default defineConfig({
         starlight({
         title: 'LoutikDOCS ',
         lastUpdated: true,
+        customCss: ['./src/styles/custom.css'],
 		components: {
             Footer: './src/components/Footer.astro',
             SiteTitle: './src/components/SiteTitle.astro',

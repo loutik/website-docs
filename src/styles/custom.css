@@ -1,0 +1,5 @@
+/* Élargit la zone de contenu des pages de documentation (avec barre latérale)
+   afin de réduire la marge entre le contenu et la barre de navigation. */
+:root[data-has-sidebar] {
+	--sl-content-width: 65rem;
+}
