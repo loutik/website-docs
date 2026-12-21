@@ -37,9 +37,9 @@ export default defineConfig({
 				slug: 'introduction/bienvenue'
 			},
             {
-                label: '🏠 Homelab',
+                label: '🏠 Infrastructure',
                 collapsed: true,
-                items: [{ autogenerate: { directory: 'homelab', collapsed: true } }],
+                items: [{ autogenerate: { directory: 'infrastructure', collapsed: true } }],
             },
 			{
                 label: '📚 Notions',

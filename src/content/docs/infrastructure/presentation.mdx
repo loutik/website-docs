@@ -1,100 +1,106 @@
 ---
-title: Présentation du homelab
-description: Présentation de loutikHOMELAB, le matériel, l'architecture et les outils DevSecOps utilisés au quotidien.
+title: Présentation de l'infrastructure
+description: Présentation de l'infrastructure Loutik, du matériel, de l'architecture réseau et des pratiques DevSecOps.
 sidebar:
   order: 0
 ---
 
-## Bienvenue chez loutikHOMELAB ! 🚀
-
-Salut à toutes et à tous, et bienvenue à bord de l'aventure Loutik ! Dans cet article, on va faire un petit tour d'horizon du matériel, de l'architecture et des outils utilisés pour faire tourner ce homelab (qui est, comme tout bon homelab, en perpétuelle construction).
-
-:::tip[En bref]
-**loutikHOMELAB**, c'est :
-- **De la haute disponibilité** : minimum deux nœuds par service critique.
-- **Une architecture hybride** : un mix entre Cloud et *On-Premise*.
-- **Du GitOps & IaC** : tout est géré via du code avec Ansible et ArgoCD.
-- **Des bonnes pratiques** : plan de nommage strict, référentiels propres, principe du moindre privilège et segmentation réseau (ACLs).
-:::
-
-![Photographie du Homelab](./assets/photo-homelab-loutik.jpg)
-*Photographie du Homelab.*
-
-## Pourquoi avoir monté ce homelab ?
-
-Pour moi, je considère le homelab comme un jeu vidéo dans lequel je peux passer 11 heures par jour sans voir le temps filer. Sauf qu'au lieu de tuer des monstres sur Minecraft, je me casse la tête pour comprendre pourquoi mon pod Kubernetes redémarre en boucle, ou pourquoi mon application fraîchement déployée (et prétendument en statut *Healthy*) reste injoignable... Bref, un véritable jeu de réflexion et de résolution de problèmes qui me pousse, jour après jour, à améliorer mes services et mon architecture.
-
-Au-delà de l'aspect purement ludique et de la passion, ce laboratoire grandeur nature me permet de documenter des projets concrets. C'est un excellent moyen de démontrer mes compétences en **administration système** et **DevSecOps**, ainsi que ma méthodologie de travail, avec de vrais cas d'usage.
-
----
-
-## Concrètement, il y a quoi sous le capot ?
-
-Le projet s'appuie sur les standards de l'industrie Cloud et DevSecOps. J'organise par exemple mon travail avec une approche **Agile** pour garder le cap (visualisation de l'avancement, priorisation des tâches, historique des actions).
-
-:::tip[Les dépôts GIT du homelab]
-[Github Loutik Repositories](https://github.com/orgs/loutik/repositories)
-:::
-
-L'infrastructure (*LoutikCLOUD* pour les intimes) est découpée en plusieurs couches logiques. Voici comment tout cela est structuré :
-
-### 1. La documentation
-
-Parce qu'une infra sans documentation est une infra qu'on reconstruit tous les 2 mois de zéro, j'y accorde une importance capitale :
-
-- **Standard Diataxis** : J'utilise la méthodologie [Diataxis](https://diataxis.fr/) pour structurer l'information de manière claire et orientée utilisateur.
-- **ADR (Architecture Decision Records)** : Chaque choix technologique majeur est documenté et justifié.
-- **Segmentation logique** : La documentation est divisée en catégories (`architecture` pour les choix techniques, `infrastructure core` pour les bases, `edge` pour le routage type LoadBalancer/Reverse Proxy, `securite` pour le WAF/IDS, et `services` pour les applications hébergées comme Authentik ou BentoPDF).
-- **Documentation de l'infrastructure :** [Documentation infrastructure - LoutikCLOUD](https://docs-infra.loutik.fr)
-
-### 2. L'Architecture réseau
-
-L'infrastructure n'est pas exposée directement. Elle repose sur un réseau segmenté et sécurisé via des ACLs.
-
-![Flux réseaux des utilisateurs externes](./assets/flux-reseaux-utilisateur-externe.png)
-*Flux réseaux des utilisateurs externes.*
-
-**Légende des équipements :**
-
-* **edge1 :** VPS Cloud (hébergé chez Infomaniak). C'est le point d'entrée public qui fait office de front pour l'infrastructure.
-* **Tunnel VPN :** La liaison sécurisée qui permet au VPS de communiquer avec le réseau local.
-* **Pare-feu :** Sécurité du réseau local, route les paquets et filtre les menaces via l'IPS.
-* **Switch :** Le commutateur qui s'occupe de distribuer le trafic physiquement et de gérer l'isolation réseau via les VLANs.
-* **pve1, pve2, pve3 :** Les alias de nos trois nœuds physiques Proxmox, connectés au switch, qui portent toute la virtualisation du lab.
-
-### 3. Matériel, virtualisation et automatisation
-
-Pour héberger tout ça, j'utilise une flotte de machines gérées comme du "bétail" (concept *Cattle vs Pets*) grâce à Proxmox et Ansible.
-
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
+## A. Présentation de Loutik
+
+Cette page présente l'architecture matérielle, la topologie réseau et les pratiques d'exploitation qui composent **LoutikCLOUD**. Conçue selon les principes de l'ingénierie de fiabilité (**SRE**), cette infrastructure évolue en continu pour répondre à des exigences de disponibilité, de sécurité et de maintenabilité.
+
+:::tip[En bref]
+**LoutikCLOUD**, c'est :
+- **Haute disponibilité** : redondance des composants critiques (minimum deux nœuds).
+- **Architecture hybride** : couplage entre un point d'entrée Cloud et un hébergement *On-Premise* en France.
+- **GitOps & IaC** : gestion déclarative et automatisée via Ansible et ArgoCD.
+- **Sécurité par défaut** : convention de nommage stricte, principe du moindre privilège et segmentation réseau par ACLs.
+:::
+
+![Photographie de l'infrastructure Loutik](./assets/photo-homelab-loutik.jpg)
+*Infrastructure matérielle de LoutikCLOUD.*
+
+## B. Objectifs du projet
+
+Loutik répond à une double vocation :
+
+1. **Hébergement open-source gratuit** : mettre à disposition une plateforme fiable pour héberger des projets open-source sélectionnés au cas par cas, dans une démarche de souveraineté numérique.
+2. **Montée en compétences en conditions réelles** : appliquer et éprouver les standards de l'administration système, du réseau et du DevSecOps (gestion du cycle de vie, résolution d'incidents, observabilité) sur un environnement de production concret.
+
+## C. Infrastructure
+
+L'architecture est structurée en couches indépendantes, du socle documentaire et matériel jusqu'à l'orchestration applicative et son maintien en condition opérationnelle.
+
+### 1. Documentation
+
+La documentation est traitée comme un livrable à part entière afin de garantir la pérennité, la compréhensibilité et la reproductibilité de la plateforme :
+
+- **Méthodologie Diataxis** : structuration de l'information selon le cadre [Diataxis](https://diataxis.fr/) pour distinguer clairement la théorie, les références techniques et les procédures d'exploitation.
+- **ADR (Architecture Decision Records)** : traçabilité et justification de chaque choix technologique structurant.
+- **Découpage thématique** : séparation logique entre `architecture` (conception), `infrastructure core` (socle), `edge` (routage et reverse proxy), `sécurité` (WAF/IDS) et `services` (applications hébergées comme Authentik ou BentoPDF).
+- **Ressources associées** : [Documentation infrastructure — LoutikCLOUD](https://docs-infra.loutik.fr) et [Dépôts GitHub Loutik](https://github.com/orgs/loutik/repositories).
+
+### 2. Matériel
+
+Le socle physique repose sur des équipements dédiés, sélectionnés pour leur sobriété énergétique et leur adéquation avec les charges de travail hébergées.
+
 <Tabs>
-  <TabItem label="Réseau" icon="router">
-    - **Pare-feu (OPNsense)** : Un valeureux *HP T730 thin client*. Il tourne avec un processeur AMD GX-420CA (4 cœurs / 4 threads), 8 Go de RAM, et une carte PCIe ajoutée offrant deux ports Ethernet 1Gb/s pour faire le pont entre l'extérieur et l'intérieur.
-    - **Commutateur (Switch)** : Un *Zyxel GS1200-8* avec 8 ports 1Gb/s. C'est lui qui distribue le trafic et gère l'isolation (VLANs et trunk). L'agrégation de lien est dispo, mais je ne l'utilise pas encore sur ce lab.
+  <TabItem label="Réseau" icon="cloud-download">
+    - **Pare-feu (OPNsense)** : *HP T730 Thin Client* équipé d'un processeur AMD GX-420CA (4 cœurs / 4 threads), 8 Go de RAM et d'une carte PCIe double port Ethernet 1 Gb/s.
+    - **Commutateur (Switch)** : *Zyxel GS1200-8* (8 ports 1 Gb/s) dédié à la distribution du trafic et à la segmentation de niveau 2 (VLANs et liens trunk).
   </TabItem>
-  
-  <TabItem label="Hyperviseurs (Proxmox)" icon="laptop">
-    Pour la puissance de calcul, le cluster s'appuie sur trois machines physiques distinctes :
-    - **Deux nœuds HP Prodesk 400 G3** : Équipés d'un processeur Intel i5-6500 (4 cœurs), 32 Go de RAM, un SSD NVMe de 256 Go pour l'OS, et un HDD de 500 Go pour stocker les VMs.
-    - **Un nœud Dell Inspiron 15 3225** : Un laptop avec son Ryzen 5 5500U (12 cœurs !), 16 Go de RAM, un SSD NVMe de 256 Go, et un HDD de 500 Go.
+
+  <TabItem label="Virtualisation" icon="server">
+    Le cluster **Proxmox** s'appuie sur trois hôtes physiques distincts :
+    - **2× HP ProDesk 400 G3** : Intel Core i5-6500 (4 cœurs), 32 Go de RAM, SSD NVMe 256 Go (système) et HDD 500 Go (stockage VMs).
+    - **1× Dell Inspiron 15 3225** : AMD Ryzen 5 5500U (6 cœurs / 12 threads), 16 Go de RAM, SSD NVMe 256 Go (système) et HDD 500 Go (stockage VMs).
   </TabItem>
 </Tabs>
 
-### 4. Conteneurisation
+### 3. Architecture réseau
 
-Le cœur applicatif de *LoutikCLOUD* repose sur Kubernetes, et plus particulièrement sur **K3s**, une distribution légère et parfaitement taillée pour le homelab. 
+L'infrastructure locale n'est jamais exposée directement sur Internet. L'ensemble du trafic entrant transite par un point d'entrée externe avant d'être acheminé vers un réseau interne cloisonné et filtré par ACLs.
 
-Pour garantir la résilience de l'infrastructure, le cluster est découpé stratégiquement :
-- **3 nœuds Control Plane** : Ils gèrent le cerveau du cluster et assurent le quorum (si l'un tombe, les deux autres prennent le relai sans sourciller).
-- **2 nœuds Worker** : Complètement séparés des plans de contrôle, ce sont les petits ouvriers qui font tourner les applications au quotidien.
+![Flux réseaux des utilisateurs externes](./assets/flux-reseaux-utilisateur-externe.png)
+*Flux réseau des utilisateurs externes.*
 
-Côté déploiement, on oublie les interventions manuelles et les commandes `kubectl apply` tapées à la hâte. L'ensemble est géré selon les principes du **GitOps** grâce à **ArgoCD**. Le principe est super reposant : mes dépôts Git sont la source unique de vérité. Dès que je pousse une modification dans un manifeste, ArgoCD s'en aperçoit et synchronise automatiquement le cluster pour qu'il reflète exactement le code. C'est propre, auditable, et ça évite pas mal de sueurs froides !
+**Rôle des équipements dans la chaîne de flux :**
+
+- **edge1** : VPS Cloud hébergé chez Infomaniak. Il fait office de point d'entrée public, masque l'adresse IP résidentielle et assure le filtrage amont.
+- **Tunnel VPN** : liaison chiffrée reliant le VPS edge au réseau local.
+- **Pare-feu** : assure le routage inter-VLAN, l'application des règles de filtrage et la prévention d'intrusion (IPS).
+- **Switch** : distribue physiquement le trafic et garantit l'isolation des différents segments réseau via les VLANs.
+- **pve1, pve2, pve3** : les trois hôtes physiques raccordés au commutateur, portant la couche de virtualisation.
+
+### 4. Virtualisation
+
+La couche de virtualisation repose sur un cluster **Proxmox VE** composé de trois nœuds (`pve1`, `pve2` et `pve3`). Cette architecture à trois membres garantit le maintien du quorum et permet une répartition équilibrée des machines virtuelles.
+
+Les machines virtuelles sont administrées selon le paradigme *Cattle vs Pets* : chaque VM est considérée comme jetable et reproductible à l'identique. En cas de défaillance matérielle ou logicielle, une instance peut être redéployée rapidement sans intervention manuelle complexe.
+
+### 5. Orchestration
+
+Le cœur applicatif de *LoutikCLOUD* s'appuie sur **K3s**, une distribution Kubernetes légère particulièrement adaptée aux infrastructures de taille intermédiaire.
+
+Pour assurer la tolérance aux pannes et isoler les responsabilités, le cluster est découpé en deux types de nœuds :
+
+- **3 nœuds Control Plane** : hébergent le plan de contrôle Kubernetes et maintiennent le quorum en cas d'indisponibilité d'un hôte.
+- **2 nœuds Worker** : dédiés exclusivement à l'exécution des charges de travail applicatives.
 
 :::tip[Haute Disponibilité (HA) des Control Planes]
-Pour pousser la résilience jusqu'au bout, j'ai mis en place une **VIP (Virtual IP)**. Le principe est simple : si le nœud maître principal tombe, cette adresse IP bascule automatiquement sur un autre nœud sain. Tout le monde communique via cette adresse (`10.0.12.6`) ou via son entrée DNS (`vip.prd.k3s.infra.loutik.fr`), ce qui rend la panne d'un hôte totalement transparente.
+L'accès à l'API Kubernetes est assuré par une **VIP (Virtual IP)**. En cas de défaillance du nœud maître actif, l'adresse IP bascule automatiquement vers un nœud sain. Les communications transitent par cette VIP (`10.0.12.6`) ou son enregistrement DNS (`vip.prd.k3s.infra.loutik.fr`), rendant la perte d'un hôte totalement transparente.
 :::
+
+### 6. Maintien en condition opérationnelle
+
+L'exploitation quotidienne repose sur l'automatisation, la traçabilité et l'application rigoureuse des pratiques **DevSecOps** :
+
+- **Infrastructure as Code (IaC)** : le provisionnement, le durcissement système et la configuration des hôtes sont automatisés avec **Ansible**, garantissant des déploiements idempotents et reproductibles.
+- **Déploiement continu en GitOps** : le cycle de vie des applications sur Kubernetes est piloté par **ArgoCD**. Les dépôts Git constituent l'unique source de vérité : toute modification validée sur un manifeste est automatiquement synchronisée sur le cluster, éliminant les interventions manuelles (`kubectl apply`) et assurant une auditabilité complète.
+- **Gestion de projet et sécurité** : les évolutions sont suivies selon une démarche **Agile** (priorisation, suivi des tâches, historique des changements). Chaque brique respecte le principe du moindre privilège, une convention de nommage stricte et une gestion sécurisée des secrets.
 
 ---
 
-Et voilà pour ce grand tour du propriétaire ! Le projet évolue constamment au fil de mes apprentissages et des nouvelles technos que j'ai envie d'expérimenter. N'hésitez pas à parcourir le reste de la documentation pour voir tout ça plus en détail.
+Pour approfondir la conception ou consulter les procédures d'exploitation de chaque brique, parcourez les sections dédiées dans le menu de navigation.
