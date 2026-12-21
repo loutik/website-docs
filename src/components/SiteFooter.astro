@@ -1,0 +1,116 @@
+---
+// Pied de page global du site (rendu hors <main> via PageFrame.astro)
+---
+
+<footer class="site-footer print:hidden">
+	<div class="footer-container">
+		<nav class="footer-col" aria-label="Navigation du pied de page">
+			<p class="footer-heading">Navigation</p>
+			<ul>
+				<li><a href="/infrastructure/"><span aria-hidden="true">🏠</span> Infrastructure</a></li>
+				<li><a href="/notions/"><span aria-hidden="true">📚</span> Notions</a></li>
+				<li><a href="/projets-bts-sio/"><span aria-hidden="true">📖</span> Projets BTS SIO</a></li>
+				<li><a href="/blog/"><span aria-hidden="true">🖍️</span> Blog</a></li>
+			</ul>
+		</nav>
+
+		<nav class="footer-col" aria-label="Contact et réseaux sociaux">
+			<p class="footer-heading">Contact</p>
+			<ul>
+				<li><a href="https://www.youtube.com/@FireToak" target="_blank" rel="noopener noreferrer">YouTube</a></li>
+				<li><a href="https://discord.loutik.fr" target="_blank" rel="noopener noreferrer">Discord</a></li>
+				<li><a href="https://github.com/FireToak" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+				<li><a href="mailto:louis.medo@loutik.fr">Mail</a></li>
+			</ul>
+		</nav>
+
+		<nav class="footer-col" aria-label="Informations légales">
+			<p class="footer-heading">Légal</p>
+			<ul>
+				<li>
+					<a href="/mentions-legales-loutik.pdf" target="_blank" rel="noopener noreferrer">
+						Mentions légales <span class="file-meta">(PDF)</span>
+					</a>
+				</li>
+				<li>
+					<a href="/politique-confidentialite-loutik.pdf" target="_blank" rel="noopener noreferrer">
+						Confidentialité <span class="file-meta">(PDF)</span>
+					</a>
+				</li>
+			</ul>
+		</nav>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		position: relative;
+		width: 100%;
+		background-color: #0b515a;
+		color: #ffffff;
+		padding: 3.5rem 1.5rem;
+		font-family: var(--sl-font-system, system-ui, sans-serif);
+	}
+
+	/* Au-dessus des sidebars fixes (menu: 5, toc droite: 0), mais sous la navbar (10) et le skip-link (20).
+	   Restreint à >= 50rem pour ne jamais recouvrir la TOC mobile (z-index: 4) sur petit écran. */
+	@media (min-width: 50rem) {
+		.site-footer {
+			z-index: calc(var(--sl-z-index-menu) + 1);
+		}
+	}
+
+	.footer-container {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 2.5rem clamp(2.5rem, 8vw, 7rem);
+		max-width: 1200px;
+		margin: 0 auto;
+	}
+
+	.footer-col {
+		display: flex;
+		flex-direction: column;
+		min-width: 10rem;
+	}
+
+	.footer-heading {
+		font-size: 1.15rem;
+		font-weight: 700;
+		margin: 0 0 1rem;
+		color: #ffffff;
+	}
+
+	.footer-col ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+
+	.footer-col a {
+		color: #ffffff;
+		text-decoration: none;
+		border-radius: 0.25rem;
+		transition: opacity 0.2s ease-in-out;
+	}
+
+	.footer-col a:hover {
+		opacity: 0.8;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.footer-col a:focus-visible {
+		outline: 2px solid #ffffff;
+		outline-offset: 3px;
+	}
+
+	.file-meta {
+		font-size: 0.85em;
+		opacity: 0.85;
+	}
+</style>

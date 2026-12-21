@@ -17,7 +17,7 @@ export default defineConfig({
         lastUpdated: true,
         customCss: ['./src/styles/custom.css'],
 		components: {
-            Footer: './src/components/Footer.astro',
+            PageFrame: './src/components/PageFrame.astro',
             SiteTitle: './src/components/SiteTitle.astro',
 		},
         head: [
