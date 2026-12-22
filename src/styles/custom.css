@@ -3,3 +3,16 @@
 :root[data-has-sidebar] {
 	--sl-content-width: 65rem;
 }
+
+/* Permet au pied de page global (rendu après .page via PageFrame.astro)
+   de rester collé en bas du viewport sur les pages courtes. */
+body {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+.page {
+	min-height: 0;
+	flex: 1 0 auto;
+}
