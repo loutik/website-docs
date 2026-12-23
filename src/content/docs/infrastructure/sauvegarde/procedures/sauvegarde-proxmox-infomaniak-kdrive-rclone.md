@@ -23,7 +23,7 @@ Afin de garantir l'intégrité des archives, la stabilité de l'hyperviseur et d
 
 ```text title="Architecture du flux de sauvegarde"
 +-------------------+   1. Backup Job (00h30)     +-----------------------------+
-|    Proxmox VE     | --------------------------> |  Dossier tampon (local)     |
+|    Proxmox VE     | --------------------------> |  Dossier tampon (LV dédié)  |
 | (GUI / vzdump)    |                             | /var/lib/vz/dump-tmp/dump   |
 +-------------------+                             +-----------------------------+
                                                                 |
@@ -60,17 +60,31 @@ curl https://rclone.org/install.sh | sudo bash
 - `curl https://rclone.org/install.sh` : Télécharge le script d'installation officiel de Rclone.
 - `| sudo bash` : Transmet directement le script téléchargé à l'interpréteur `bash` avec les privilèges administrateur pour installer la dernière version stable.
 
-### 2.2. Préparation des répertoires locaux
+### 2.2. Création et montage du volume tampon dédié (LVM)
 
-Créer sur chaque nœud le répertoire tampon destiné à accueillir temporairement les sauvegardes Proxmox avant leur transfert vers kDrive, ainsi que le répertoire des scripts d'administration.
+Afin d'isoler le dossier tampon de la partition système `/` (et éviter tout plantage de l'hyperviseur en cas de saturation), supprimer le thinpool `data` inutilisé sur chaque nœud pour créer un volume logique (LV) dédié dans le groupe de volumes `pve`.
+
+:::caution[Vérification préalable]
+Assurez-vous que le thinpool `/dev/pve/data` est bien vide (0 % utilisé) avant d'exécuter `lvremove`.
+:::
 
 ```bash title="Shell (PVE)"
+sudo lvremove /dev/pve/data
+sudo lvcreate -l 100%FREE -n backup-tmp pve
+sudo mkfs.ext4 /dev/pve/backup-tmp
 sudo mkdir -p /var/lib/vz/dump-tmp /usr/local/sbin
+echo '/dev/pve/backup-tmp /var/lib/vz/dump-tmp ext4 defaults,nofail 0 2' | sudo tee -a /etc/fstab
+sudo mount -a
 sudo chmod 700 /var/lib/vz/dump-tmp
 ```
 
-- `mkdir -p` : Crée les répertoires ainsi que leurs dossiers parents si nécessaire, sans erreur s'ils existent déjà.
-- `chmod 700` : Restreint les droits d'accès (lecture, écriture, exécution) exclusivement à l'utilisateur `root`.
+- `lvremove /dev/pve/data` : Supprime le thinpool `data` inutilisé pour libérer l'espace dans le groupe de volumes `pve`.
+- `lvcreate -l 100%FREE -n backup-tmp pve` : Crée un volume logique nommé `backup-tmp` occupant 100 % de l'espace libre du VG `pve`.
+- `mkfs.ext4` : Formate le volume logique avec le système de fichiers `ext4`.
+- `mkdir -p` : Crée le point de montage tampon ainsi que le répertoire des scripts d'administration.
+- `tee -a /etc/fstab` : Ajoute le montage persistant au démarrage (`nofail` évite de bloquer le boot en cas d'erreur de montage ; `0 2` désactive `dump` et active la vérification `fsck` après `/`).
+- `mount -a` : Monte immédiatement les volumes déclarés dans `/etc/fstab` et valide la syntaxe du fichier.
+- `chmod 700` : Restreint les droits d'accès (lecture, écriture, exécution) exclusivement à `root` sur le volume monté.
 
 ### 2.3. Déclaration du stockage tampon dans Proxmox
 
@@ -79,12 +93,14 @@ Déclarer le répertoire local comme stockage de sauvegarde dans le cluster Prox
 ```bash title="Shell (PVE - un seul nœud)"
 sudo pvesm add dir local-backup \
   --path /var/lib/vz/dump-tmp \
-  --content backup
+  --content backup \
+  --is_mountpoint yes
 ```
 
 - `pvesm add dir local-backup` : Ajoute un stockage de type répertoire nommé `local-backup` dans `/etc/pve/storage.cfg`.
 - `--path /var/lib/vz/dump-tmp` : Définit le chemin local utilisé sur chaque nœud du cluster.
 - `--content backup` : Autorise uniquement le stockage d'archives de sauvegarde (`VZDump backup file`) afin qu'il apparaisse dans le menu de création de job.
+- `--is_mountpoint yes` : Empêche Proxmox d'écrire dans ce dossier si le LV `backup-tmp` n'est pas monté (protège `/` contre la saturation).
 
 ## 3. Configuration de Rclone avec Infomaniak kDrive
 
