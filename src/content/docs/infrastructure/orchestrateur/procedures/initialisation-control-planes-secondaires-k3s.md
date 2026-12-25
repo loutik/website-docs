@@ -21,6 +21,10 @@ Cette procédure détaille l'intégration des nœuds Control Plane secondaires a
 
 ---
 
+:::caution[Prérequis obligatoire]
+Avant de suivre cette procédure, le nœud doit impérativement avoir été préparé en suivant la procédure de [Préparation système des nœuds K3s](../preparation-noeuds-k3s) (IP statique VLAN 30, résolution DNS, désactivation du swap et configuration noyau).
+:::
+
 ## 2. Création de la configuration K3s
 
 ### 2.1. Créer le répertoire de configuration
