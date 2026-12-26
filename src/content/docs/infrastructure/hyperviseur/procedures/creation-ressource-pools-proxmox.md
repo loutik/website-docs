@@ -20,12 +20,13 @@ description: "Procédure de segmentation des droits et des ressources par Resour
 Les **Resource Pools** (pools de ressources) de Proxmox VE permettent de regrouper logiquement des machines virtuelles (VMs), des conteneurs (CTs) et des espaces de stockage. Contrairement au SDN qui segmente la couche réseau, les Resource Pools servent de base au contrôle d'accès (**RBAC**) pour déléguer des droits strictement limités par projet, service ou utilisateur.
 
 | Pool d'exemple | Périmètre | Usage RBAC |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | `infrastructure` | DNS, PKI, IPAM, supervision, Teleport, PBS, Tailscale | Réservé aux administrateurs système. |
 | `production` | Reverse proxy, cluster Kubernetes, PostgreSQL, S3 | Équipe d'exploitation / Production. |
 | `developpement` | VMs de test et environnements de dev (VS Code) | Développeurs / Tests. |
 | `vps` | VMs hébergées et isolées (L2) | Administrateurs de la plateforme VPS. |
-| `vps-<nom>` | VMs isolées dédiées à un projet ou utilisateur précis | Accès restreint au propriétaire du projet \<nom>. |
+| `vps-<nom>` | VMs isolées dédiées à un projet ou utilisateur précis | Accès restreint au propriétaire du projet `<nom>`. |
+| `templates` | Images modèles Cloud-Init et templates de VMs/LXCs | Clonage en lecture seule (`PVETemplateUser`) pour les groupes autorisés. |
 
 :::caution[Limitation Proxmox]
 Une VM ou un conteneur ne peut appartenir qu'à **un seul Resource Pool** à la fois. Un espace de stockage, en revanche, peut être rattaché à plusieurs pools simultanément.
