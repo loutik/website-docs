@@ -1,5 +1,5 @@
 ---
-title: "Configuration de l'authentification SSO OpenID Connect sur Proxmox VE avec Authentik"
+title: "Configuration de l'authentification SSO OpenID Connect sur Proxmox avec Authentik"
 description: "Procédure d'intégration SSO OIDC entre Authentik et Proxmox VE avec gestion des groupes et ACL."
 ---
 
@@ -10,7 +10,7 @@ description: "Procédure d'intégration SSO OIDC entre Authentik et Proxmox VE a
 :::note[Informations]
 - **Auteur :** Louis MEDO
 - **Date :** 23/12/2026
-- **Domaine :** Virtualisation / IAM & SSO
+- **Domaine :** Proxmox / IAM
 :::
 
 ---
@@ -113,6 +113,7 @@ Dans l'interface web Proxmox VE, naviguez vers **Datacenter > Permissions > Real
 - `Default` : coché (sélectionne ce Realm par défaut sur l'écran de connexion).
 - `Scopes` : `openid profile email groups`
 - `Autocreate Users` : coché (active le provisionnement JIT de l'utilisateur dans Proxmox).
+- `Overwrite Groups` : coché (permet de supprimer un groupe si l'utilisateur n'en fait plus partie)
 
 ## 5. Validation post-déploiement
 
