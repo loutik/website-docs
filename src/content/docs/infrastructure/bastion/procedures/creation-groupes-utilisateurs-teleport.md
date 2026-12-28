@@ -100,7 +100,7 @@ Cette méthode est recommandée en production afin de versionner les manifestes 
 
 Créer ou télécharger localement le fichier YAML de référence (`grp-<profil>-<zone>.yaml`) sur le serveur Bastion (`mlt1-btn-vm-prd-01`) ou sur un poste d'administration authentifié via `tsh`.
 
-```yaml title="Structure générique — grp-<profil>-<zone>.yaml" {4,7-8,11,16-17}
+```yaml title="Structure générique — grp-<profil>-<zone>.yaml" {4,7-9,12,17-18}
 kind: role
 version: v8
 metadata:
@@ -109,6 +109,7 @@ spec:
   options:
     create_host_user: true
     create_host_user_mode: drop
+    create_host_user_default_shell: /bin/bash
   allow:
     logins:
       - "{{internal.logins}}"
@@ -122,6 +123,7 @@ spec:
 
 - `metadata.name` : Identifiant unique du rôle dans Teleport (`grp-<profil>-<zone>`).
 - `create_host_user` / `create_host_user_mode: drop` : Provisionne le compte système Linux à la connexion SSH et le supprime automatiquement à la déconnexion.
+- `create_host_user_default_shell` : Définit le shell par défaut attribué au compte Linux éphémère créé à la connexion SSH (ex. `/bin/bash`).
 - `logins: ["{{internal.logins}}"]` : Injecte dynamiquement le login nominatif défini dans les traits de l'utilisateur Teleport.
 - `host_groups` / `host_sudoers` : Définit les groupes Linux et les règles temporaires `/etc/sudoers.d/` appliquées à la session.
 - `node_labels.zone` : Filtre les nœuds cibles sur le label `zone` (ou `*` pour les rôles globaux).
