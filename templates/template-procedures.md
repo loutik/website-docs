@@ -12,13 +12,15 @@ Domaine :
 CONTRAINTES DE SORTIE :
 
 - Utilise le modèle (template) fourni ci-après.
-- Affiche UNIQUEMENT le contenu rempli du template.
+- Affiche UNIQUEMENT le nom du fichier recommandé (sur la première ligne, hors bloc de code, au format `Nom du fichier : <nom-procedure>.md`, en kebab-case sans accents) suivi du contenu rempli du template dans le bloc Markdown.
 - Respecte scrupuleusement la syntaxe Markdown, le frontmatter YAML et les directives **Astro Starlight** (Expressive Code, asides `:::`, etc.).
 - Ne mets aucun titre de niveau 1 (`#`) dans le corps du document : Astro Starlight affiche automatiquement le champ `title` du frontmatter comme `<h1>`.
 - Ne génère pas de sommaire manuel : Astro Starlight génère automatiquement la table des matières à partir des titres `##` et `###`.
-- Aucun commentaire, introduction ou conclusion de ta part n'est autorisé.
-- L'image markdown doit toujours être présente.
-- Encadre l'intégralité de ta réponse dans un bloc Markdown délimité par 5 backticks (`````` `````markdown `````` au début et `````` ````` `````` à la fin) afin de ne pas casser les blocs de code internes.
+- Aucun autre commentaire, introduction ou conclusion de ta part n'est autorisé.
+- L'image markdown de bannière doit toujours être présente.
+- Ajoute des emplacements de captures d'écran lorsque c'est nécessaire et pertinent, en particulier pour les étapes impliquant une interface graphique (menus, boutons, formulaires, fenêtres modales, tableaux de bord).
+- Place systématiquement une légende explicative en italique directement sous chaque capture d'écran (sans ligne vide entre l'image et la légende), et nomme les fichiers dans `./assets/<nom-procedure>/<NN>-<description-courte>.png` (où `<nom-procedure>` correspond exactement au nom du fichier Markdown sans l'extension `.md`).
+- Encadre l'intégralité du document généré dans un bloc Markdown délimité par 5 backticks (`````` `````markdown `````` au début et `````` ````` `````` à la fin) afin de ne pas casser les blocs de code internes.
 - Utilise les asides (admonitions) Starlight quand c'est nécessaire.
 
 ---
@@ -121,7 +123,22 @@ Tableaux (Markdown standard compatible Starlight) :
 
 ---
 
+Documentation des captures d'écran et assets :
+
+- **Quand les inclure :** Uniquement lorsque c'est nécessaire et pertinent, notamment pour les étapes sur interface graphique (navigation dans un menu, bouton d'action, formulaire, fenêtre modale, résultat visuel). Ne pas ajouter de captures superflues pour de simples étapes en ligne de commande.
+- **Emplacement et nommage :** Les captures d'écran sont toujours placées dans le dossier `./assets/<nom-procedure>/`, où `<nom-procedure>` correspond au nom du fichier Markdown en kebab-case sans accents ni extension `.md`. Chaque image est numérotée sur deux chiffres (`01-`, `02-`, `03-`, etc.) suivie d'une description courte en kebab-case sans accents (ex. `./assets/creation-groupes-utilisateurs-teleport/01-roles-teleport.png`).
+- **Légende automatique :** Chaque capture d'écran doit systématiquement être suivie, sur la ligne immédiatement inférieure (sans ligne vide), d'une légende concise en italique décrivant précisément ce qui est affiché à l'écran.
+
+```markdown
+![Menu latéral Zero Trust Access > Roles sur `bastion.infra.loutik.fr`](./assets/<nom-procedure>/01-roles-teleport.png)
+*Menu latéral Zero Trust Access > Roles sur `bastion.infra.loutik.fr`.*
+```
+
+---
+
 TEMPLATE À REMPLIR :
+
+Nom du fichier : `<nom-procedure>.md`
 
 `````markdown
 ---
@@ -157,4 +174,11 @@ Exemple de commande
 
 - `[Exemple]` : [Description de l'argument dans la commande]
 - `[Exemple]` : [Description de l'argument dans la commande]
+
+### 2.2. [Titre d'une action sur interface graphique (si pertinent)]
+
+[Description de l'action à mener dans l'interface graphique].
+
+![Description précise de la capture d'écran](./assets/<nom-procedure>/01-description-courte.png)
+*Légende descriptive de la capture d'écran.*
 `````
